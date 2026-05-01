@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Login – SmartSched{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-card">
+    <h2>Welcome back</h2>
+    <p class="sub">Sign in to keep your day on track.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label>Username</label>
+        {{ form.username }}
+      </div>
+      <div class="field">
+        <label>Password</label>
+        {{ form.password }}
+      </div>
+      {% if form.non_field_errors %}
+        <ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      {% endif %}
+      <button class="btn btn-primary btn-block" type="submit" style="margin-top:10px;">Sign in</button>
+    </form>
+    <p class="sub" style="text-align:center;margin-top:18px;">
+      No account yet? <a href="{% url 'signup' %}" style="color:var(--blue-600);font-weight:600;">Create one</a>
+    </p>
+    <p class="sub" style="text-align:center;background:var(--blue-50);border-radius:8px;padding:8px 12px;color:var(--blue-700);">
+      Try the demo: <strong>demo</strong> / <strong>demo1234</strong>
+    </p>
+  </div>
+</div>
+{% endblock %}

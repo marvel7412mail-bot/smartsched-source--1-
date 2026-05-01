@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Sign up – SmartSched{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-card">
+    <h2>Create your account</h2>
+    <p class="sub">Start scheduling smarter in seconds.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label>Your name</label>{{ form.first_name }}{{ form.first_name.errors }}
+      </div>
+      <div class="field">
+        <label>Username</label>{{ form.username }}{{ form.username.errors }}
+      </div>
+      <div class="field">
+        <label>Email</label>{{ form.email }}{{ form.email.errors }}
+      </div>
+      <div class="field">
+        <label>Password</label>{{ form.password1 }}{{ form.password1.errors }}
+      </div>
+      <div class="field">
+        <label>Confirm password</label>{{ form.password2 }}{{ form.password2.errors }}
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:10px;">Create account</button>
+    </form>
+    <p class="sub" style="text-align:center;margin-top:18px;">
+      Already have an account? <a href="{% url 'login' %}" style="color:var(--blue-600);font-weight:600;">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

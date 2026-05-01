@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}SmartSched – Your Intelligent To-Do & Reminder System{% endblock %}
+
+{% block content %}
+<section id="hero" class="hero">
+  <div class="grid">
+    <div>
+      <h1>Meet SmartSched:<br>Your Intelligent To-Do<br>&amp; Reminder System</h1>
+      <p>Effortlessly manage your tasks, optimize your schedule, and never miss
+         a deadline with our AI-powered personal time management solution.</p>
+      <div class="cta-row">
+        <a href="{% url 'signup' %}" class="btn btn-orange">Get Started</a>
+        <a href="{% url 'login' %}" class="btn btn-primary">▶ Watch Demo</a>
+      </div>
+    </div>
+    <div class="visual" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section id="features" class="features">
+  <h2>Stay Organized &amp; Achieve More with SmartSched!</h2>
+  <div class="row">
+    <div class="feature">
+      <div class="icon amber">⏰</div>
+      <h3>Never Miss a Deadline</h3>
+      <p>Stay on top of your tasks with smart and timely reminders.</p>
+    </div>
+    <div class="feature">
+      <div class="icon blue">📅</div>
+      <h3>Intelligent Scheduling</h3>
+      <p>Let AI optimize your day prioritizing your tasks automatically.</p>
+    </div>
+    <div class="feature">
+      <div class="icon green">📈</div>
+      <h3>Boost Productivity</h3>
+      <p>Get detailed insights on productivity and performance.</p>
+    </div>
+    <div class="feature">
+      <div class="icon purple">🛡</div>
+      <h3>Secure &amp; Sync<br>Effortlessly</h3>
+      <p>Sync your tasks to calendars &amp; receive secure, personalized notifications.</p>
+    </div>
+  </div>
+  <div class="ratings-bar">
+    <div>
+      <strong>Join 100,000+ happy users!</strong>
+      <div class="stars">★★★★★ <span class="label">4.8</span></div>
+    </div>
+    <div>
+      <div class="stars">★★★★★ <strong>4.8</strong></div>
+      <div class="label">Average ratings on App Store, Play Store &amp; Trustpilot</div>
+    </div>
+    <div>
+      <strong>📱 App Store</strong>
+      <div class="stars">★★★★★</div>
+    </div>
+    <div>
+      <strong>★ Trustpilot</strong>
+      <div class="stars">★★★★★</div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="features" style="background:#f8fafc">
+  <h2>How It Works</h2>
+  <div class="row" style="grid-template-columns: repeat(3, 1fr); max-width: 900px;">
+    <div class="feature">
+      <div class="icon blue">1</div>
+      <h3>Add Your Tasks</h3>
+      <p>Create tasks with deadlines, categories and time estimates in seconds.</p>
+    </div>
+    <div class="feature">
+      <div class="icon green">2</div>
+      <h3>Auto-Schedule</h3>
+      <p>SmartSched ranks them by urgency and packs them into your day.</p>
+    </div>
+    <div class="feature">
+      <div class="icon purple">3</div>
+      <h3>Track in Real Time</h3>
+      <p>Live monitoring keeps deadlines, reminders and progress in sync.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

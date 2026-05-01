@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Calendar – SmartSched{% endblock %}
+
+{% block content %}
+<div class="page calendar-page">
+  <div class="cal-header">
+    <div>
+      <h1>Calendar</h1>
+      <p class="muted">Drag any task to a different day to reschedule it instantly.</p>
+    </div>
+    <div class="cal-controls">
+      <a class="btn btn-ghost btn-sm" href="?start={{ prev_week }}">‹ Prev</a>
+      <a class="btn btn-ghost btn-sm" href="?start={{ this_week_iso }}">Today</a>
+      <a class="btn btn-ghost btn-sm" href="?start={{ next_week }}">Next ›</a>
+      <a class="btn btn-orange btn-sm" href="{% url 'task_create' %}">+ New task</a>
+    </div>
+  </div>
+
+  <h2 class="cal-month">{{ month_label }}</h2>
+
+  <div class="cal-week" id="calWeek">
+    {% for day in days %}
+      <div class="cal-day {% if day.is_today %}is-today{% endif %} {% if day.is_past %}is-past{% endif %}"
+           data-date="{{ day.iso }}">
+        <div class="cal-day-head">
+          <span class="dow">{{ day.name }}</span>
+          <span class="dnum">{{ day.num }}</span>
+        </div>
+        <div class="cal-drop" data-date="{{ day.iso }}">
+          {% for t in day.tasks %}
+            {% include 'partials/calendar_card.html' with t=t %}
+          {% empty %}
+            <div class="cal-empty">No tasks</div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if undated %}
+  <div class="cal-undated">
+    <h3>Without a deadline — drag onto any day to schedule</h3>
+    <div class="cal-undated-list cal-drop" data-date="">
+      {% for t in undated %}
+        {% include 'partials/calendar_card.html' with t=t %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+(function () {
+  var CSRF = '{{ csrf_token }}';
+  var dragged = null;
+
+  function attachCardEvents(card) {
+    card.addEventListener('dragstart', function (e) {
+      dragged = card;
+      card.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', card.dataset.taskId); } catch (_) {}
+    });
+    card.addEventListener('dragend', function () {
+      card.classList.remove('dragging');
+      dragged = null;
+      document.querySelectorAll('.cal-drop.over').forEach(function (el) {
+        el.classList.remove('over');
+      });
+    });
+  }
+  document.querySelectorAll('.cal-card').forEach(attachCardEvents);
+
+  document.querySelectorAll('.cal-drop').forEach(function (zone) {
+    zone.addEventListener('dragover', function (e) {
+      if (!dragged) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      zone.classList.add('over');
+    });
+    zone.addEventListener('dragleave', function () {
+      zone.classList.remove('over');
+    });
+    zone.addEventListener('drop', function (e) {
+      e.preventDefault();
+      zone.classList.remove('over');
+      if (!dragged) return;
+      var taskId = dragged.dataset.taskId;
+      var newDate = zone.dataset.date;
+      if (!newDate) return; // can't drop into "undated" pile
+      if (dragged.dataset.currentDate === newDate) return;
+
+      // Optimistic move
+      var emptyPlaceholder = zone.querySelector('.cal-empty');
+      if (emptyPlaceholder) emptyPlaceholder.remove();
+      zone.appendChild(dragged);
+      dragged.dataset.currentDate = newDate;
+      dragged.classList.add('saving');
+
+      fetch('{% url "calendar_reschedule" %}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': CSRF,
+        },
+        body: JSON.stringify({ task_id: taskId, date: newDate }),
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          dragged && dragged.classList.remove('saving');
+          if (!data.ok) { window.location.reload(); return; }
+          var card = document.querySelector('.cal-card[data-task-id="' + data.task_id + '"]');
+          if (!card) return;
+          card.classList.remove('p-low', 'p-medium', 'p-high');
+          card.classList.add('p-' + (data.priority || '').toLowerCase());
+          var due = card.querySelector('.due');
+          if (due) due.textContent = data.deadline_label || '';
+          var pill = card.querySelector('.p-pill');
+          if (pill) pill.textContent = data.priority_label || '';
+        })
+        .catch(function () { window.location.reload(); });
+    });
+  });
+})();
+</script>
+{% endblock %}

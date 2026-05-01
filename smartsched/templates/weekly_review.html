@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Weekly Review – SmartSched{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1><span class="icon-bg">📅</span> Weekly Review</h1>
+  <span class="live-pill">{{ week_start|date:'M j' }} → {{ week_end|date:'M j' }}</span>
+</div>
+
+<div class="stat-row">
+  <div class="stat-card green">
+    <span class="label">✓ Completed</span>
+    <span class="num">{{ completed_count }}</span>
+  </div>
+  <div class="stat-card blue">
+    <span class="label">＋ Created</span>
+    <span class="num">{{ created_count }}</span>
+  </div>
+  <div class="stat-card purple">
+    <span class="label">⏱ Focus time</span>
+    <span class="num">{{ total_focus_h }}h {{ total_focus_m }}m</span>
+  </div>
+  <div class="stat-card orange">
+    <span class="label">🍅 Pomodoro</span>
+    <span class="num">{{ pomo_minutes }}m</span>
+  </div>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <div class="head"><h3>Daily output</h3></div>
+    <div class="weekly-bars">
+      {% for d in by_day %}
+        <div class="weekly-bar-col">
+          <div class="weekly-bar-track"><div class="weekly-bar-fill" style="height: {{ d.pct }}%;"></div></div>
+          <div class="weekly-bar-count">{{ d.count }}</div>
+          <div class="weekly-bar-label">{{ d.label }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>By category</h3></div>
+    <div class="list">
+      {% for c in by_category %}
+        <div class="row">
+          <div class="left"><span class="title">{{ c.name }}</span></div>
+          <span class="when">{{ c.count }}</span>
+        </div>
+      {% empty %}
+        <p class="muted">Complete a task this week to see a breakdown.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>By project</h3></div>
+    <div class="list">
+      {% for p in by_project %}
+        <div class="row">
+          <div class="left">
+            <span class="project-dot proj-{{ p.color }}"></span>
+            <span class="title">{{ p.name }}</span>
+          </div>
+          <span class="when">{{ p.done }}</span>
+        </div>
+      {% empty %}
+        <p class="muted">No project work logged this week.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>What stood out</h3></div>
+    <div class="review-callouts">
+      {% for w in wins %}
+        <div class="callout success">✓ {{ w }}</div>
+      {% empty %}
+        <p class="muted">Nothing standout to report yet — finish a few tasks to light this up.</p>
+      {% endfor %}
+      {% for n in nudges %}
+        <div class="callout warn">→ {{ n }}</div>
+      {% endfor %}
+      <div class="callout info">📊 {{ overdue }} overdue · {{ rescheduled }} re-scheduled this week</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

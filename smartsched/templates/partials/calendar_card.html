@@ -1,0 +1,19 @@
+{% load static %}
+<div class="cal-card p-{{ t.priority|lower }} {% if t.is_completed %}is-done{% endif %}"
+     draggable="true"
+     data-task-id="{{ t.id }}"
+     data-current-date="{% if t.deadline %}{{ t.deadline|date:'Y-m-d' }}{% endif %}">
+  <div class="cal-card-top">
+    <span class="p-pill">{{ t.priority_label }}</span>
+    <span class="cat">{{ t.get_category_display }}</span>
+  </div>
+  <div class="title">
+    {{ t.title }}
+    {% if t.is_recurring %}<span class="repeat-mark" title="Repeats {{ t.recurrence_label|lower }}">🔁</span>{% endif %}
+  </div>
+  {% if t.deadline %}
+    <div class="due">{{ t.deadline_label }}</div>
+  {% else %}
+    <div class="due muted">No deadline</div>
+  {% endif %}
+</div>

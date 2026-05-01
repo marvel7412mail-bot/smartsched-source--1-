@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Help & Support – SmartSched{% endblock %}
+
+{% block content %}
+<section class="help-hero">
+  <div class="grid">
+    <div>
+      <h1><span class="qicon">?</span> Help &amp; Support</h1>
+      <p>Get help and find answers to your questions about SmartSched.</p>
+    </div>
+    <div class="visual" aria-hidden="true"></div>
+  </div>
+</section>
+
+<div class="help-grid">
+  <div class="faq-card">
+    {% for q, a in faqs %}
+      <details class="faq" {% if forloop.first %}open{% endif %}>
+        <summary>{{ q }}</summary>
+        <div class="ans">{{ a }}</div>
+      </details>
+    {% endfor %}
+  </div>
+
+  <div class="contact-card">
+    <h3>Contact Support</h3>
+    <p>Need further assistance? Reach out to our support team.</p>
+    <a href="mailto:support@smartsched.com" class="btn btn-primary btn-block">✉ Contact Us</a>
+    <div class="meta">
+      <span>✉ <a href="mailto:support@smartsched.com" style="color:var(--blue-600);">support@smartsched.com</a></span>
+      <span>📞 +1 (123) 456-7890</span>
+    </div>
+  </div>
+</div>
+
+<div class="help-footer-card">
+  <div style="display:flex;gap:18px;align-items:center;">
+    <div class="icon-box" style="width:54px;height:54px;font-size:24px;">📖</div>
+    <div>
+      <strong style="font-size:16px;color:var(--gray-900);">View Documentation</strong>
+      <div style="color:var(--gray-500);font-size:13px;">Browse detailed user guide and FAQs.</div>
+      <div style="margin-top:10px;display:flex;gap:10px;align-items:center;">
+        <a href="mailto:support@smartsched.com" class="btn btn-primary btn-sm">✉ Contact Us</a>
+        <span style="font-size:12px;color:var(--gray-500);">support@smartsched.com  ·  +1 (123) 456-7890</span>
+      </div>
+    </div>
+  </div>
+  <div class="doc-icons">
+    <div class="icon-box">📄</div>
+    <div>
+      <strong>View Documentation</strong>
+      Browse detailed user guide and FAQs.
+    </div>
+  </div>
+  <div class="doc-icons">
+    <div class="icon-box">📝</div>
+    <div>
+      <strong>Submit a Ticket</strong>
+      Send a support ticket for assistance.
+    </div>
+  </div>
+  <div class="doc-icons">
+    <div class="icon-box">❓</div>
+    <div>
+      <strong>FAQs</strong>
+      Read frequently asked questions.
+    </div>
+  </div>
+</div>
+{% endblock %}

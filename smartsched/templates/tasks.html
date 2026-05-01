@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Tasks – SmartSched{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>
+    <span class="icon-bg">📋</span>
+    Tasks
+  </h1>
+  <span class="live-pill">Live monitoring</span>
+</div>
+
+<form method="get" class="toolbar">
+  <div class="search-box">
+    <span style="color:var(--gray-400);">🔍</span>
+    <input type="text" name="q" value="{{ search }}" placeholder="Search tasks…">
+    <button type="submit">🔍</button>
+  </div>
+  <a href="{% url 'task_create' %}" class="btn btn-success">+ Add New Task</a>
+</form>
+
+<div class="tabs-row">
+  <div class="tabs">
+    <a href="?{% if priority_filter %}priority={{ priority_filter }}{% endif %}" class="{% if active_tab == 'all' %}active{% endif %}">All Tasks</a>
+    <a href="?tab=incomplete{% if priority_filter %}&priority={{ priority_filter }}{% endif %}" class="{% if active_tab == 'incomplete' %}active{% endif %}">Incomplete</a>
+  </div>
+  <div class="right">
+    <form method="post" action="{% url 'autoschedule' %}">{% csrf_token %}
+      <button type="submit" class="btn btn-ghost btn-sm">⚡ Auto-Schedule</button>
+    </form>
+  </div>
+</div>
+
+<div class="priority-chips">
+  <div class="chips">
+    <a href="?{% if active_tab %}tab={{ active_tab }}{% endif %}" class="chip all {% if not priority_filter %}active{% endif %}" style="text-decoration:none;">All</a>
+    <a href="?priority=HIGH{% if active_tab %}&tab={{ active_tab }}{% endif %}" class="chip high {% if priority_filter == 'HIGH' %}active{% endif %}" style="text-decoration:none;">High Priority</a>
+    <a href="?priority=MEDIUM{% if active_tab %}&tab={{ active_tab }}{% endif %}" class="chip medium {% if priority_filter == 'MEDIUM' %}active{% endif %}" style="text-decoration:none;">Medium Priority</a>
+    <a href="?priority=LOW{% if active_tab %}&tab={{ active_tab }}{% endif %}" class="chip low {% if priority_filter == 'LOW' %}active{% endif %}" style="text-decoration:none;">Low Priority</a>
+  </div>
+</div>
+
+{% if projects %}
+  <div class="priority-chips">
+    <div class="chips">
+      <a href="?{% if active_tab %}tab={{ active_tab }}{% endif %}{% if priority_filter %}&priority={{ priority_filter }}{% endif %}"
+         class="chip {% if not project_filter %}active{% endif %}" style="text-decoration:none;">All projects</a>
+      <a href="?project=none{% if active_tab %}&tab={{ active_tab }}{% endif %}{% if priority_filter %}&priority={{ priority_filter }}{% endif %}"
+         class="chip {% if project_filter == 'none' %}active{% endif %}" style="text-decoration:none;">No project</a>
+      {% for p in projects %}
+        <a href="?project={{ p.id }}{% if active_tab %}&tab={{ active_tab }}{% endif %}{% if priority_filter %}&priority={{ priority_filter }}{% endif %}"
+           class="chip project-chip {% if project_filter == p.id|stringformat:'s' %}active{% endif %}"
+           style="text-decoration:none;">
+          <span class="project-dot proj-{{ p.color }}"></span>{{ p.name }}
+        </a>
+      {% endfor %}
+      <a href="{% url 'projects' %}" class="chip" style="text-decoration:none;">+ Manage</a>
+    </div>
+  </div>
+{% endif %}
+
+<div class="section-title">
+  <span class="toggle">▾</span>
+  Incomplete
+</div>
+<div class="task-list">
+  {% for t in incomplete %}
+    <div class="task-row">
+      <form method="post" action="{% url 'task_toggle' t.pk %}" style="margin:0;">
+        {% csrf_token %}
+        <button type="submit" class="check" aria-label="toggle"></button>
+      </form>
+      <div class="title">
+        {{ t.title }}
+        {% if t.project %}<span class="project-pill proj-{{ t.project.color }}"><span class="project-dot proj-{{ t.project.color }}"></span>{{ t.project.name }}</span>{% endif %}
+        {% if t.is_recurring %}<span class="repeat-pill" title="Repeats {{ t.recurrence_label|lower }}">🔁 {{ t.recurrence_label }}</span>{% endif %}
+        {% if t.sla_state %}
+          <span class="sla-pill sla-{{ t.sla_state }}" title="SLA: {{ t.sla_hours }}h window">
+            ⏱ {% if t.sla_state == 'breach' %}Overdue {{ t.sla_remaining_label }}{% else %}{{ t.sla_remaining_label }} left{% endif %}
+          </span>
+        {% endif %}
+      </div>
+      <span class="badge {{ t.priority|lower }}">
+        {% if t.priority == 'HIGH' %}High Priority{% elif t.priority == 'MEDIUM' %}Medium Priority{% else %}Low Priority{% endif %}
+      </span>
+      <span class="due">{{ t.deadline_label|default:'No deadline' }}</span>
+      <div class="acts">
+        <div class="snooze-group" title="Snooze">
+          <form method="post" action="{% url 'task_snooze' t.pk %}" style="margin:0;display:inline;">
+            {% csrf_token %}<input type="hidden" name="duration" value="1h">
+            <button type="submit" class="snooze-btn" title="Snooze 1 hour">+1h</button>
+          </form>
+          <form method="post" action="{% url 'task_snooze' t.pk %}" style="margin:0;display:inline;">
+            {% csrf_token %}<input type="hidden" name="duration" value="tomorrow">
+            <button type="submit" class="snooze-btn" title="Snooze until tomorrow 9am">⏰</button>
+          </form>
+          <form method="post" action="{% url 'task_snooze' t.pk %}" style="margin:0;display:inline;">
+            {% csrf_token %}<input type="hidden" name="duration" value="1w">
+            <button type="submit" class="snooze-btn" title="Snooze 1 week">+1w</button>
+          </form>
+        </div>
+        <a href="{% url 'task_edit' t.pk %}" title="Edit">✎</a>
+        <form method="post" action="{% url 'task_duplicate' t.pk %}" style="margin:0;">
+          {% csrf_token %}<button type="submit" title="Duplicate">📄</button>
+        </form>
+        <form method="post" action="{% url 'task_delete' t.pk %}" style="margin:0;"
+              onsubmit="return confirm('Delete this task?');">
+          {% csrf_token %}<button type="submit" class="delete" title="Delete">🗑</button>
+        </form>
+      </div>
+    </div>
+  {% empty %}
+    <div class="task-row" style="grid-template-columns: 1fr; text-align:center; color:var(--gray-500);">
+      No incomplete tasks. <a href="{% url 'task_create' %}" class="btn-link">+ add one</a>
+    </div>
+  {% endfor %}
+</div>
+
+{% if snoozed %}
+<div class="section-title">
+  <span class="toggle">▾</span>
+  Snoozed <span class="muted-count">({{ snoozed|length }})</span>
+</div>
+<div class="task-list">
+  {% for t in snoozed %}
+    <div class="task-row snoozed-row">
+      <span class="check" aria-hidden="true">💤</span>
+      <div class="title">
+        {{ t.title }}
+        <span class="snooze-info">Wakes {{ t.snoozed_until|date:'M j, g:i A' }}</span>
+      </div>
+      <span class="badge {{ t.priority|lower }}">
+        {% if t.priority == 'HIGH' %}High{% elif t.priority == 'MEDIUM' %}Medium{% else %}Low{% endif %}
+      </span>
+      <span class="due">{{ t.deadline_label|default:'' }}</span>
+      <div class="acts">
+        <form method="post" action="{% url 'task_unsnooze' t.pk %}" style="margin:0;">
+          {% csrf_token %}<button type="submit" class="snooze-btn">Wake up</button>
+        </form>
+        <a href="{% url 'task_edit' t.pk %}" title="Edit">✎</a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="section-title">
+  <span class="toggle">▾</span>
+  Completed
+  <span class="right">
+    <form method="post" action="{% url 'clear_completed' %}" style="margin:0;"
+          onsubmit="return confirm('Permanently delete all completed tasks?');">
+      {% csrf_token %}
+      <button type="submit" class="btn-link" style="border:none;background:none;cursor:pointer;">Clear Completed Tasks</button>
+    </form>
+  </span>
+</div>
+<div class="task-list">
+  {% for t in completed %}
+    <div class="task-row done">
+      <form method="post" action="{% url 'task_toggle' t.pk %}" style="margin:0;">
+        {% csrf_token %}
+        <button type="submit" class="check done" aria-label="toggle"></button>
+      </form>
+      <div class="title">{{ t.title }}{% if t.project %}<span class="project-pill proj-{{ t.project.color }}"><span class="project-dot proj-{{ t.project.color }}"></span>{{ t.project.name }}</span>{% endif %}</div>
+      <span class="badge completed">✓ Completed</span>
+      <span class="due">{{ t.deadline_label|default:'' }}</span>
+      <div class="acts">
+        <a href="{% url 'task_edit' t.pk %}" title="Edit">✎</a>
+        <form method="post" action="{% url 'task_duplicate' t.pk %}" style="margin:0;">
+          {% csrf_token %}<button type="submit" title="Duplicate">📄</button>
+        </form>
+        <form method="post" action="{% url 'task_delete' t.pk %}" style="margin:0;"
+              onsubmit="return confirm('Delete this task?');">
+          {% csrf_token %}<button type="submit" class="delete" title="Delete">🗑</button>
+        </form>
+      </div>
+    </div>
+  {% empty %}
+    <div class="task-row" style="grid-template-columns: 1fr; text-align:center; color:var(--gray-500);">
+      No completed tasks yet. Knock something off the list!
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

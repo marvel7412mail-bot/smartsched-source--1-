@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}{{ mode }} Meeting – SmartSched{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1>{{ mode }} Meeting</h1>
+  </div>
+
+  <div class="form-card">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-row">
+        <label>{{ form.title.label }}</label>
+        {{ form.title }}
+      </div>
+      <div class="form-row">
+        <label>{{ form.start_time.label }}</label>
+        {{ form.start_time }}
+      </div>
+      <div class="form-row">
+        <label>{{ form.end_time.label }}</label>
+        {{ form.end_time }}
+      </div>
+      <div class="form-row">
+        <label>{{ form.location.label }}</label>
+        {{ form.location }}
+      </div>
+      <div class="form-row">
+        <label>{{ form.notes.label }}</label>
+        {{ form.notes }}
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ mode }}</button>
+        <a href="{% url 'meetings' %}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

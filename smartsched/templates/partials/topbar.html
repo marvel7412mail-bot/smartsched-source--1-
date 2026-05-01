@@ -1,0 +1,55 @@
+{% load static %}
+<header class="topbar">
+  <a href="{% url 'dashboard' %}" class="brand">
+    <span class="logo">✓</span>
+    <span>SmartSched</span>
+  </a>
+  <nav>
+    <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Home</a>
+    <a href="{% url 'tasks' %}" class="{% if request.resolver_match.url_name == 'tasks' %}active{% endif %}">Tasks</a>
+    <a href="{% url 'projects' %}" class="{% if request.resolver_match.url_name == 'projects' %}active{% endif %}">Projects</a>
+    <a href="{% url 'goals' %}" class="{% if request.resolver_match.url_name == 'goals' %}active{% endif %}">Goals</a>
+    <a href="{% url 'meetings' %}" class="{% if request.resolver_match.url_name == 'meetings' %}active{% endif %}">Meetings</a>
+    <a href="{% url 'calendar' %}" class="{% if request.resolver_match.url_name == 'calendar' %}active{% endif %}">Calendar</a>
+    <a href="{% url 'pomodoro' %}" class="{% if request.resolver_match.url_name == 'pomodoro' %}active{% endif %}">Pomodoro</a>
+    <a href="{% url 'statistics' %}" class="{% if request.resolver_match.url_name == 'statistics' %}active{% endif %}">Stats</a>
+    <a href="{% url 'weekly_review' %}" class="{% if request.resolver_match.url_name == 'weekly_review' %}active{% endif %}">Review</a>
+    <a href="{% url 'help' %}" class="{% if request.resolver_match.url_name == 'help' %}active{% endif %}">Help</a>
+  </nav>
+  <div class="topbar-right">
+    <form method="post" action="{% url 'toggle_theme' %}" class="topbar-form" title="Toggle dark mode (t)">
+      {% csrf_token %}
+      <button type="submit" class="icon-btn" aria-label="Toggle theme">
+        {% if ui_theme == 'dark' %}☀{% else %}🌙{% endif %}
+      </button>
+    </form>
+    <div class="user-pill" id="userPill">
+      <div class="avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</div>
+      <span>{{ user.get_full_name|default:user.username }}</span>
+      <span class="caret">▼</span>
+      <div class="user-menu" id="userMenu">
+        <a href="{% url 'profile' %}">👤 Profile</a>
+        <a href="{% url 'profile' %}">⚙ Settings</a>
+        <form method="post" action="{% url 'toggle_minimal' %}" style="margin:0;">
+          {% csrf_token %}
+          <button type="submit" class="menu-item">
+            {% if ui_minimal %}🪟 Show full dashboard{% else %}🧘 Minimal dashboard{% endif %}
+          </button>
+        </form>
+        <a href="{% url 'logout' %}">⤴ Logout</a>
+      </div>
+    </div>
+  </div>
+</header>
+<script>
+  (function () {
+    var pill = document.getElementById('userPill');
+    var menu = document.getElementById('userMenu');
+    if (!pill || !menu) return;
+    pill.addEventListener('click', function (e) {
+      e.stopPropagation();
+      menu.classList.toggle('open');
+    });
+    document.addEventListener('click', function () { menu.classList.remove('open'); });
+  })();
+</script>

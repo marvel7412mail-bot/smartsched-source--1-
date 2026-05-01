@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{{ mode }} Goal – SmartSched{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1>{{ mode }} Goal</h1>
+  </div>
+
+  <div class="form-card">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-row">
+        <label>{{ form.title.label }}</label>
+        {{ form.title }}
+      </div>
+      <div class="form-row">
+        <label>{{ form.description.label }}</label>
+        {{ form.description }}
+      </div>
+      <div class="form-row">
+        <label>{{ form.target_date.label }}</label>
+        {{ form.target_date }}
+      </div>
+      <div class="form-row">
+        <label>{{ form.progress.label }}</label>
+        {{ form.progress }}
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ mode }}</button>
+        <a href="{% url 'goals' %}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

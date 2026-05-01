@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Goals – SmartSched{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1>Goals</h1>
+    <p>Track your long-term objectives and progress.</p>
+  </div>
+
+  <div class="form-card">
+    <h3>Add New Goal</h3>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-row">
+        <label>{{ form.title.label }}</label>
+        {{ form.title }}
+      </div>
+      <div class="form-row">
+        <label>{{ form.description.label }}</label>
+        {{ form.description }}
+      </div>
+      <div class="form-row">
+        <label>{{ form.target_date.label }}</label>
+        {{ form.target_date }}
+      </div>
+      <div class="form-row">
+        <label>{{ form.progress.label }}</label>
+        {{ form.progress }}
+      </div>
+      <button type="submit" class="btn btn-primary">Add Goal</button>
+    </form>
+  </div>
+
+  <div class="goals-list">
+    {% for goal in goals %}
+      <div class="goal-card {% if goal.is_completed %}completed{% endif %}">
+        <div class="goal-header">
+          <h3>{{ goal.title }}</h3>
+          <div class="goal-actions">
+            <a href="{% url 'goal_edit' goal.pk %}" class="btn btn-ghost btn-sm">Edit</a>
+            <form method="post" action="{% url 'goal_delete' goal.pk %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this goal?')">Delete</button>
+            </form>
+          </div>
+        </div>
+        <p>{{ goal.description }}</p>
+        <div class="goal-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ goal.progress }}%"></div>
+          </div>
+          <span>{{ goal.progress }}%</span>
+        </div>
+        <p>Target: {{ goal.target_date|date:"M d, Y" }}</p>
+        {% if goal.is_completed %}
+          <p>Completed: {{ goal.completed_at|date:"M d, Y" }}</p>
+        {% endif %}
+        <form method="post" action="{% url 'goal_progress' goal.pk %}">
+          {% csrf_token %}
+          <input type="number" name="progress" min="0" max="100" value="{{ goal.progress }}" class="ss-input" style="width:80px;">
+          <button type="submit" class="btn btn-sm">Update Progress</button>
+        </form>
+      </div>
+    {% empty %}
+      <p>No goals yet. Add your first goal above!</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

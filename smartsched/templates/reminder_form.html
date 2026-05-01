@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Add reminder – SmartSched{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <h2>Add reminder</h2>
+  <p style="color:var(--gray-500);font-size:13px;margin:-6px 0 16px;">
+    📨 You'll get an email at this exact time so you don't miss it. Manage email
+    notifications in your <a href="{% url 'profile' %}" style="color:var(--blue-600);font-weight:600;">profile</a>.
+  </p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="full field">
+        <label>Title</label>{{ form.title }}{{ form.title.errors }}
+      </div>
+      <div class="field">
+        <label>When</label>{{ form.remind_at }}{{ form.remind_at.errors }}
+      </div>
+      <div class="field">
+        <label>Icon</label>{{ form.icon }}
+      </div>
+      <div class="full field">
+        <label>Notes</label>{{ form.notes }}
+      </div>
+    </div>
+    <div class="form-actions">
+      <a href="{% url 'dashboard' %}" class="btn btn-ghost">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save reminder</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

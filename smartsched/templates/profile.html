@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Profile – SmartSched{% endblock %}
+
+{% block content %}
+<div style="max-width:1240px;margin:18px auto 0;padding:0 24px;color:var(--gray-500);font-size:13px;">
+  🏠 Home › My Profile
+</div>
+
+<div class="profile-shell">
+  <aside class="profile-side">
+    <div class="av">{{ user.first_name|default:user.username|slice:":1"|upper }}</div>
+    <h3>{{ user.get_full_name|default:user.username }}</h3>
+    <div class="email">{{ user.email|default:'no email set' }}</div>
+    <div style="text-align:center;">
+      <button class="btn btn-ghost btn-sm">✎ Edit Profile</button>
+    </div>
+    <div class="menu">
+      <a href="#basic">📋 Basic Info</a>
+      <a href="#preferences">⚙ Preferences</a>
+      <a href="#security" class="active">🔒 Security</a>
+      <a href="{% url 'logout' %}">⤴ Logout</a>
+    </div>
+  </aside>
+
+  <main class="profile-main">
+    <h2>My Profile</h2>
+    <div class="crumb">Home › My Profile</div>
+
+    <h3 id="basic">Basic Info</h3>
+    <form method="post" class="form-grid" style="margin-bottom:18px;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="profile">
+      <div class="field"><label>First name</label>{{ form.first_name }}</div>
+      <div class="field"><label>Last name</label>{{ form.last_name }}</div>
+      <div class="full field"><label>Email</label>{{ form.email }}</div>
+      <div class="full form-actions" style="grid-column:1/-1;">
+        <button class="btn btn-primary" type="submit">Save changes</button>
+      </div>
+    </form>
+
+    <h3 id="preferences">Working hours &amp; energy</h3>
+    <p style="color:var(--gray-500);font-size:14px;margin:0 0 14px;">
+      SmartSched packs your day inside this window and books high-priority work in your peak energy slot.
+    </p>
+    <form method="post" class="form-grid" style="margin-bottom:18px;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="preferences">
+      <div class="field"><label>Work day starts at (hour 0–23)</label>{{ pref_form.work_start_hour }}</div>
+      <div class="field"><label>Work day ends at (hour 1–24)</label>{{ pref_form.work_end_hour }}</div>
+      <div class="full field"><label>Peak energy slot</label>{{ pref_form.peak_period }}</div>
+      <div class="field"><label>Daily goal (tasks)</label>{{ pref_form.daily_goal_tasks }}</div>
+      <div class="field"><label>Reminder lead time (minutes)</label>{{ pref_form.notify_minutes_before }}</div>
+      <div class="full field" style="display:flex;align-items:center;gap:8px;">
+        {{ pref_form.minimal_dashboard }}
+        <label for="{{ pref_form.minimal_dashboard.id_for_label }}" style="margin:0;">
+          Use the minimal dashboard (hide chart cards & welcome banner)
+        </label>
+      </div>
+      <div class="full field" style="display:flex;align-items:center;gap:8px;">
+        {{ pref_form.email_notifications }}
+        <label for="{{ pref_form.email_notifications.id_for_label }}" style="margin:0;">
+          Send email reminders &amp; deadline alerts
+        </label>
+      </div>
+      <div class="full form-actions" style="grid-column:1/-1;">
+        <button class="btn btn-primary" type="submit">Save preferences</button>
+      </div>
+      {% if pref_form.errors %}
+        <div class="full" style="grid-column:1/-1;color:var(--red-500);font-size:13px;">
+          {{ pref_form.non_field_errors }}{{ pref_form.work_end_hour.errors }}
+        </div>
+      {% endif %}
+    </form>
+
+    <h3 id="security">Security Settings</h3>
+    <p style="color:var(--gray-500);font-size:14px;margin:0 0 14px;">Manage your account security settings and devices.</p>
+
+    <div class="security-row">
+      <div class="left">
+        <div class="ic amber">🔑</div>
+        <div>
+          <div style="font-weight:700;">Change Password</div>
+        </div>
+      </div>
+      <details>
+        <summary style="cursor:pointer;">
+          <span class="btn btn-primary btn-sm">Change</span>
+        </summary>
+        <form method="post" style="display:flex;gap:8px;margin-top:10px;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="password">
+          <input type="password" name="new_password" class="ss-input" placeholder="New password (min 6 chars)">
+          <button class="btn btn-primary btn-sm" type="submit">Save</button>
+        </form>
+      </details>
+    </div>
+
+    <div class="security-row">
+      <div class="left">
+        <div class="ic blue">🛡</div>
+        <div>
+          <div style="font-weight:700;">Two-Factor Authentication</div>
+        </div>
+      </div>
+      <form method="post" style="display:flex;gap:8px;align-items:center;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="two_factor">
+        <span style="font-size:13px;color:var(--gray-500);">{% if pref.two_factor_enabled %}Enabled{% else %}Disabled{% endif %}</span>
+        <button class="toggle {% if not pref.two_factor_enabled %}off{% endif %}" type="submit"></button>
+      </form>
+    </div>
+
+    <h3 style="margin-top:22px;">Email Notifications</h3>
+    <p style="color:var(--gray-500);font-size:14px;margin:0 0 14px;">
+      We'll email you when reminders fire and when your task deadlines are near —
+      no need to keep SmartSched open.
+    </p>
+
+    <div class="security-row">
+      <div class="left">
+        <div class="ic" style="background:#dcfce7;color:#16a34a;">✉</div>
+        <div>
+          <div style="font-weight:700;">Reminder &amp; deadline emails</div>
+          <div style="font-size:12px;color:var(--gray-500);">
+            {% if user.email %}Sent to {{ user.email }}{% else %}Add your email above first{% endif %}
+          </div>
+        </div>
+      </div>
+      <form method="post" style="display:flex;gap:8px;align-items:center;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="email_notifications">
+        <span style="font-size:13px;color:var(--gray-500);">{% if pref.email_notifications %}On{% else %}Off{% endif %}</span>
+        <button class="toggle {% if not pref.email_notifications %}off{% endif %}" type="submit"></button>
+      </form>
+    </div>
+
+    <div class="security-row">
+      <div class="left">
+        <div class="ic amber">⏱</div>
+        <div>
+          <div style="font-weight:700;">Deadline lead time</div>
+          <div style="font-size:12px;color:var(--gray-500);">How far before a deadline you'd like the heads-up.</div>
+        </div>
+      </div>
+      <form method="post" style="display:flex;gap:8px;align-items:center;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="notify_minutes_before">
+        <input type="number" name="minutes" value="{{ pref.notify_minutes_before }}"
+               min="1" max="1440" class="ss-input" style="width:90px;padding:6px 10px;">
+        <span style="font-size:13px;color:var(--gray-500);">minutes</span>
+        <button class="btn btn-primary btn-sm" type="submit">Save</button>
+      </form>
+    </div>
+
+    <div class="security-row">
+      <div class="left">
+        <div class="ic" style="background:#dbeafe;color:#2563eb;">📨</div>
+        <div>
+          <div style="font-weight:700;">Send a test email</div>
+          <div style="font-size:12px;color:var(--gray-500);">Verify your inbox is set up correctly.</div>
+        </div>
+      </div>
+      <form method="post" action="{% url 'send_test_email' %}">
+        {% csrf_token %}
+        <button class="btn btn-orange btn-sm" type="submit">Send test</button>
+      </form>
+    </div>
+
+    <h3 style="margin-top:22px;">Login Activity</h3>
+    <table class="activity-table">
+      <tbody>
+        {% for a in activity %}
+          <tr>
+            <td>🕒 Last Login:</td>
+            <td>{{ a.timestamp|date:'D, n/j P' }}</td>
+            <td>{{ a.ip_address|default:'—' }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" style="color:var(--gray-500);">No login history yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h3>Manage Devices
+      <form method="post" style="float:right;">
+        {% csrf_token %}<input type="hidden" name="action" value="sign_out_all">
+        <button class="btn btn-orange btn-sm" type="submit">Sign Out All</button>
+      </form>
+    </h3>
+    {% for d in devices %}
+      <div class="device">
+        <div class="left">
+          <div class="ic">{% if d.icon == 'phone' %}📱{% else %}🖥{% endif %}</div>
+          <div>
+            <div style="font-weight:700;">{{ d.name }}, <span style="font-weight:500;color:var(--gray-500);">{{ d.browser }}</span></div>
+            {% if d.is_current %}<div style="font-size:12px;color:var(--green-500);font-weight:600;">Current</div>{% endif %}
+          </div>
+        </div>
+        <span style="font-size:13px;color:var(--blue-600);font-weight:600;">{% if d.is_current %}Current ›{% else %}Sign out{% endif %}</span>
+      </div>
+    {% endfor %}
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;">
+      <span style="color:var(--green-500);font-weight:600;font-size:14px;">✓ Your account is secure.</span>
+      <button class="btn btn-ghost btn-sm">🛡 Security check</button>
+    </div>
+  </main>
+
+  <aside class="profile-aside">
+    <div class="aside-card">
+      <h4>🔔 Smart Reminders</h4>
+      <div style="background:var(--blue-50);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--blue-700);">
+        🔔 {{ upcoming_tasks|length }} Upcoming Reminders
+      </div>
+    </div>
+    <div class="aside-card">
+      <h4>💡 Your Productivity</h4>
+      <div class="productivity-bars">
+        <div class="col" style="height:55%"></div>
+        <div class="col" style="height:30%"></div>
+        <div class="col" style="height:90%"></div>
+        <div class="col" style="height:65%"></div>
+        <div class="col" style="height:75%"></div>
+        <div class="col" style="height:40%"></div>
+        <div class="col" style="height:60%"></div>
+      </div>
+      <div class="productivity-stats">
+        <span><strong>17h 30m</strong>Focus Time</span>
+        <span><strong>{{ efficiency }}%</strong>Efficiency</span>
+        <span><strong>{{ upcoming_tasks|length }}</strong>Tasks</span>
+      </div>
+    </div>
+    <div class="aside-card">
+      <h4>📅 External Calendar Sync</h4>
+      <div style="background:#dcfce7;color:#15803d;border-radius:10px;padding:10px 14px;font-size:13px;display:flex;justify-content:space-between;">
+        Google Calendar synced ✏
+      </div>
+    </div>
+    <div class="aside-card">
+      <h4>✓ Upcoming Tasks</h4>
+      {% for t in upcoming_tasks %}
+        <div style="background:var(--gray-50);border-radius:10px;padding:10px 14px;margin-bottom:8px;">
+          <div style="font-weight:600;font-size:13px;color:var(--gray-900);">{{ t.title }}</div>
+          <div style="font-size:12px;color:var(--gray-500);">
+            {{ t.deadline_label|default:'No deadline' }}
+            {% if t.priority == 'HIGH' %}<span style="color:#ea580c;font-weight:700;"> · High Priority</span>{% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <div style="font-size:13px;color:var(--gray-500);">Nothing on the horizon.</div>
+      {% endfor %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

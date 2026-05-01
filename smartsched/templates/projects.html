@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Projects – SmartSched{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1><span class="icon-bg">📁</span> Projects</h1>
+  <span class="live-pill">{{ projects|length }} active</span>
+</div>
+
+<div class="projects-grid">
+  <div class="card">
+    <div class="head"><h3>+ New project</h3></div>
+    <form method="post" action="{% url 'projects' %}" class="stacked-form">
+      {% csrf_token %}
+      <label>Name {{ form.name }}</label>
+      <label>Color {{ form.color }}</label>
+      <button type="submit" class="btn btn-primary">Create project</button>
+    </form>
+  </div>
+
+  {% for p in projects %}
+    <div class="card project-card">
+      <div class="head">
+        <h3><span class="project-dot proj-{{ p.color }}"></span>{{ p.name }}</h3>
+        <form method="post" action="{% url 'project_delete' p.pk %}" style="margin:0;"
+              onsubmit="return confirm('Delete project &quot;{{ p.name }}&quot;? Tasks will keep their data.');">
+          {% csrf_token %}<button type="submit" class="btn-link delete-link">Delete</button>
+        </form>
+      </div>
+      <p class="muted">
+        <strong>{{ p.open_count }}</strong> open / {{ p.task_count }} total
+      </p>
+      <a class="btn btn-ghost btn-sm" href="{% url 'tasks' %}?project={{ p.id }}">View tasks →</a>
+    </div>
+  {% empty %}
+    <div class="card" style="grid-column: span 2;">
+      <p class="muted">No projects yet. Create your first one on the left to start grouping work — for example "Thesis", "Marketing Q3", or "Home admin".</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

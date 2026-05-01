@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Statistics – SmartSched{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1><span class="icon-bg">📊</span> Statistics</h1>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span style="color:var(--gray-500);font-size:13px;">{{ today_label }}</span>
+    <span class="badge high" style="background:#dcfce7;color:#15803d;">{{ efficiency }}% EFFICIENT</span>
+  </div>
+</div>
+
+<div class="stats-grid">
+
+  <div class="metric-row">
+    <div class="metric"><div class="icon green">✓</div><div class="label">Completed</div><div class="value">{{ completed }}</div></div>
+    <div class="metric"><div class="icon orange">⌛</div><div class="label">Pending</div><div class="value">{{ pending }}</div></div>
+    <div class="metric"><div class="icon blue">⟲</div><div class="label">Rescheduled</div><div class="value">{{ rescheduled }}</div></div>
+    <div class="metric"><div class="icon purple">⏱</div><div class="label">Focus Time</div><div class="value">{{ focus_hours }}h {{ focus_minutes }}m</div></div>
+  </div>
+
+  <div class="charts-row">
+    <div>
+      <div class="donut">
+        <svg width="180" height="180" viewBox="0 0 180 180">
+          <circle cx="90" cy="90" r="74" fill="none" stroke="#e2e8f0" stroke-width="14"/>
+          <circle cx="90" cy="90" r="74" fill="none" stroke="#22c55e" stroke-width="14"
+                  stroke-dasharray="{{ pct_completed|floatformat:0 }} 100"
+                  pathLength="100" stroke-linecap="round"/>
+        </svg>
+        <div class="center">
+          <div>
+            <div class="num">{{ pct_completed }}%</div>
+            <div class="lbl">Tasks Completed</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="pie" id="pie">
+        {# inline svg pie chart #}
+        <svg viewBox="0 0 32 32" width="180" height="180" style="transform: rotate(-90deg);">
+          {% with cumulative=0 %}
+          {% for c in category_breakdown %}
+            {% if c.key == 'WORK' %}{% with color='#facc15' %}<circle r="16" cx="16" cy="16"
+              fill="transparent" stroke="{{ color }}" stroke-width="32"
+              stroke-dasharray="{{ c.pct|floatformat:0 }} 100"
+              stroke-dashoffset="-{{ cumulative }}"></circle>{% endwith %}
+            {% elif c.key == 'PERSONAL' %}{% with color='#ef4444' %}<circle r="16" cx="16" cy="16"
+              fill="transparent" stroke="{{ color }}" stroke-width="32"
+              stroke-dasharray="{{ c.pct|floatformat:0 }} 100"
+              stroke-dashoffset="-{{ cumulative }}"></circle>{% endwith %}
+            {% elif c.key == 'HEALTH' %}{% with color='#22c55e' %}<circle r="16" cx="16" cy="16"
+              fill="transparent" stroke="{{ color }}" stroke-width="32"
+              stroke-dasharray="{{ c.pct|floatformat:0 }} 100"
+              stroke-dashoffset="-{{ cumulative }}"></circle>{% endwith %}
+            {% else %}{% with color='#3b82f6' %}<circle r="16" cx="16" cy="16"
+              fill="transparent" stroke="{{ color }}" stroke-width="32"
+              stroke-dasharray="{{ c.pct|floatformat:0 }} 100"
+              stroke-dashoffset="-{{ cumulative }}"></circle>{% endwith %}
+            {% endif %}
+          {% endfor %}
+          {% endwith %}
+        </svg>
+      </div>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:12px;">
+        {% for c in category_breakdown %}
+          <span style="display:flex;align-items:center;gap:6px;color:var(--gray-700);">
+            <span style="width:10px;height:10px;border-radius:2px;display:inline-block;background:
+              {% if c.key == 'WORK' %}#facc15
+              {% elif c.key == 'PERSONAL' %}#ef4444
+              {% elif c.key == 'HEALTH' %}#22c55e
+              {% else %}#3b82f6{% endif %};"></span>
+            {{ c.name }} {{ c.pct }}%
+          </span>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="bars-wrap">
+      <div style="font-size:14px;color:var(--gray-700);font-weight:600;margin-bottom:8px;">Hourly Productivity</div>
+      <div class="bars">
+        {% for h in hourly_chart %}
+          <div class="col" style="height: {{ h.pct }}%;" title="{{ h.hour }}:00 – {{ h.value }} tasks"></div>
+        {% endfor %}
+      </div>
+      <div class="bars-labels"><span>6 AM</span><span>10 PM</span></div>
+    </div>
+  </div>
+
+  <div class="ai-insights">
+    <div class="head">AI Insights</div>
+    <div class="body">
+      <div class="item">🔍 You are most productive between {{ productive_start }} AM – {{ productive_end }} AM.</div>
+      <div class="item">⚠ {{ multi_rescheduled }} tasks were rescheduled more than once.</div>
+      <div class="item">🔥 {{ streak }}-day productivity streak!</div>
+    </div>
+  </div>
+
+  <div class="daily-goal">
+    <h3>Daily Goal</h3>
+    <div style="display:flex;gap:30px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--gray-700);">
+      <span>{% if daily_goal_done > 0 %}✅ Achieved!{% else %}⏳ In progress{% endif %}</span>
+      <span>🔥 Streak: {{ streak }} Days</span>
+      <span>🔥 Habit Success: <strong>{{ habit_pct }}%</strong></span>
+    </div>
+    <div style="font-size:13px;color:var(--gray-500);margin-top:14px;">Weekly Progress</div>
+    <div class="weekly">
+      {% for d in weekly %}
+        <div class="dot {% if d.achieved %}done{% endif %}">{{ d.day }}</div>
+        {% if not forloop.last %}<div class="line"></div>{% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

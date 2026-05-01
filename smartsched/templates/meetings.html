@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Meetings – SmartSched{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <h1>Meetings</h1>
+    <p>Schedule meetings to avoid conflicts in your auto-scheduling.</p>
+  </div>
+
+  <div class="form-card">
+    <h3>Schedule New Meeting</h3>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-row">
+        <label>{{ form.title.label }}</label>
+        {{ form.title }}
+      </div>
+      <div class="form-row">
+        <label>{{ form.start_time.label }}</label>
+        {{ form.start_time }}
+      </div>
+      <div class="form-row">
+        <label>{{ form.end_time.label }}</label>
+        {{ form.end_time }}
+      </div>
+      <div class="form-row">
+        <label>{{ form.location.label }}</label>
+        {{ form.location }}
+      </div>
+      <div class="form-row">
+        <label>{{ form.notes.label }}</label>
+        {{ form.notes }}
+      </div>
+      <button type="submit" class="btn btn-primary">Schedule Meeting</button>
+    </form>
+  </div>
+
+  <div class="meetings-list">
+    {% for meeting in meetings %}
+      <div class="meeting-card">
+        <div class="meeting-header">
+          <h3>{{ meeting.title }}</h3>
+          <div class="meeting-actions">
+            <a href="{% url 'meeting_edit' meeting.pk %}" class="btn btn-ghost btn-sm">Edit</a>
+            <form method="post" action="{% url 'meeting_delete' meeting.pk %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this meeting?')">Delete</button>
+            </form>
+          </div>
+        </div>
+        <p>{{ meeting.start_time|date:"M d, Y H:i" }} - {{ meeting.end_time|date:"H:i" }}</p>
+        {% if meeting.location %}
+          <p>Location: {{ meeting.location }}</p>
+        {% endif %}
+        {% if meeting.notes %}
+          <p>{{ meeting.notes }}</p>
+        {% endif %}
+      </div>
+    {% empty %}
+      <p>No meetings scheduled. Add your first meeting above!</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

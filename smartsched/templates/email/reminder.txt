@@ -1,0 +1,14 @@
+Hi {{ user.first_name|default:user.username }},
+
+This is your SmartSched reminder:
+
+  📌 {{ reminder.title }}
+  🕒 {{ when_local|date:"l, F j, Y \a\t g:i A" }}
+{% if reminder.notes %}
+Notes:
+{{ reminder.notes }}
+{% endif %}
+You're receiving this because you set up a reminder in SmartSched.
+Manage your notification preferences in your profile.
+
+— SmartSched

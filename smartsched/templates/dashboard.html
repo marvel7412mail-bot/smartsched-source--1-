@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dashboard – SmartSched{% endblock %}
+
+{% block content %}
+<section class="welcome hide-when-minimal">
+  <div class="grid">
+    <div>
+      <h1>Welcome to SmartSched</h1>
+      <p>Your Intelligent Self-Scheduling<br>To-Do List &amp; Reminder System</p>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <a href="{% url 'task_create' %}" class="btn btn-success">+ Add New Task</a>
+        <span class="live-pill" id="livePill">Live monitoring</span>
+      </div>
+    </div>
+    <div class="visual" aria-hidden="true"></div>
+  </div>
+</section>
+
+{% if nudges %}
+  <div class="nudges-row">
+    {% for n in nudges %}
+      <a href="{{ n.href }}" class="nudge nudge-{{ n.kind }}">
+        <span class="nudge-icon">{% if n.kind == 'warn' %}⚠{% elif n.kind == 'success' %}🎉{% else %}💡{% endif %}</span>
+        <span>{{ n.text }}</span>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="goal-card">
+  <div class="goal-head">
+    <strong>🎯 Daily goal</strong>
+    <span class="muted">{{ completed_today }} / {{ daily_goal }} tasks today</span>
+  </div>
+  <div class="goal-bar"><div class="goal-fill" style="width: {{ goal_pct }}%;"></div></div>
+</div>
+
+<div class="stat-row">
+  <div class="stat-card blue">
+    <span class="label">📋  Total Tasks</span>
+    <span class="num" data-live="total">{{ total_tasks }}</span>
+  </div>
+  <div class="stat-card green">
+    <span class="label">✓  Completed Tasks</span>
+    <span class="num" data-live="completed">{{ completed_tasks }}</span>
+  </div>
+  <div class="stat-card orange">
+    <span class="label">⌛  Pending Tasks</span>
+    <span class="num" data-live="pending">{{ pending_tasks }}</span>
+  </div>
+  <div class="stat-card purple">
+    <span class="label">�  This Week</span>
+    <span class="num">{{ completed_this_week }} tasks</span>
+  </div>
+  <div class="stat-card teal">
+    <span class="label">⏱️  Focus Time</span>
+    <span class="num">{{ total_focus_this_week }} min</span>
+  </div>
+  <div class="stat-card pink">
+    <span class="label">🍅  Pomodoros</span>
+    <span class="num">{{ pomodoro_this_week }}</span>
+  </div>
+  <div class="stat-card gray">
+    <span class="label">📊  Avg Productivity</span>
+    <span class="num">{{ avg_productivity }}%</span>
+  </div>
+</div>
+
+<div class="cards hide-when-minimal">
+  <div class="card">
+    <div class="head">
+      <h3>Upcoming Reminders</h3>
+      <a href="{% url 'dashboard' %}">View All ›</a>
+    </div>
+    <div class="list">
+      {% for r in upcoming_reminders %}
+        <div class="row">
+          <div class="left">
+            <div class="icon-circle {{ r.icon|lower }}">
+              {% if r.icon == 'BELL' %}🔔{% elif r.icon == 'FLAG' %}🚩{% else %}❤{% endif %}
+            </div>
+            <div>
+              <div class="title">{{ r.title }}</div>
+              <div class="sub">{{ r.display_when }}</div>
+            </div>
+          </div>
+          <div class="when">{{ r.display_when }}</div>
+        </div>
+      {% empty %}
+        <div class="row">
+          <div class="left"><div class="title" style="color:var(--gray-500);">No reminders yet.</div></div>
+          <a href="{% url 'reminder_create' %}" class="btn-link">+ Add reminder</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head">
+      <h3>Today's Tasks</h3>
+      <a href="{% url 'tasks' %}">View All ›</a>
+    </div>
+    <div class="todo-list">
+      {% for t in todays_tasks %}
+        <div class="todo {% if t.is_completed %}done{% endif %}">
+          <form method="post" action="{% url 'task_toggle' t.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="check {% if t.is_completed %}done{% endif %}" aria-label="toggle"></button>
+          </form>
+          <span class="txt">{{ t.title }}</span>
+          {% if t.deadline %}<span class="due">{{ t.deadline_label }}</span>{% endif %}
+        </div>
+      {% empty %}
+        <div class="todo"><span class="txt" style="color:var(--gray-500);">Nothing scheduled for today. </span>
+          <a class="btn-link" href="{% url 'task_create' %}">+ add a task</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="actions-row">
+  <a href="{% url 'task_create' %}" class="action-card blue">
+    <div class="icon">📝</div>
+    <div>
+      <h4>Quick Add Task</h4>
+      <p>Quickly create tasks with reminders and priorities.</p>
+    </div>
+  </a>
+  <a href="{% url 'tasks' %}" class="action-card indigo">
+    <div class="icon">⚙</div>
+    <div>
+      <h4>Manage Tasks</h4>
+      <p>Organize, edit, and track your to-do list in One place.</p>
+    </div>
+  </a>
+  <a href="{% url 'statistics' %}" class="action-card purple">
+    <div class="icon">📊</div>
+    <div>
+      <h4>View Statistics</h4>
+      <p>Analyze your productivity with insightful reports.</p>
+    </div>
+  </a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Real-time monitoring: poll the server every 8 seconds and update counts.
+  (function () {
+    function tick() {
+      fetch('{% url "live_status" %}', { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          ['total', 'completed', 'pending'].forEach(function (k) {
+            var el = document.querySelector('[data-live="' + k + '"]');
+            if (el && String(el.textContent).trim() !== String(data[k])) {
+              el.textContent = data[k];
+              el.style.transition = 'transform .25s';
+              el.style.transform = 'scale(1.12)';
+              setTimeout(function () { el.style.transform = 'scale(1)'; }, 250);
+            }
+          });
+        })
+        .catch(function () { /* ignore network errors */ });
+    }
+    setInterval(tick, 8000);
+  })();
+</script>
+{% endblock %}

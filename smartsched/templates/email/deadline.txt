@@ -1,0 +1,14 @@
+Hi {{ user.first_name|default:user.username }},
+
+Heads-up — a task is coming due in less than {{ minutes_before }} minutes:
+
+  📋 {{ task.title }}
+  ⏰ Due: {{ when_local|date:"l, F j, Y \a\t g:i A" }}
+  ⚡ Priority: {{ task.get_priority_display }}
+{% if task.description %}
+Details:
+{{ task.description }}
+{% endif %}
+Open SmartSched to mark it complete or reschedule.
+
+— SmartSched

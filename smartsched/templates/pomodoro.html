@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block title %}Pomodoro – SmartSched{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1><span class="icon-bg">🍅</span> Pomodoro</h1>
+  <span class="live-pill">{{ cycles_today }} cycles · {{ minutes_today }} min today</span>
+</div>
+
+<div class="pomo-layout">
+  <div class="card pomo-card">
+    <div class="pomo-mode-row">
+      <button type="button" class="mode-btn active" data-duration="1500" data-kind="WORK">Focus 25</button>
+      <button type="button" class="mode-btn" data-duration="300" data-kind="BREAK">Short 5</button>
+      <button type="button" class="mode-btn" data-duration="900" data-kind="BREAK">Long 15</button>
+    </div>
+    <div class="pomo-clock" id="pomoClock">25:00</div>
+    <div class="pomo-actions">
+      <button type="button" class="btn btn-primary" id="pomoStart">Start</button>
+      <button type="button" class="btn btn-ghost" id="pomoPause" disabled>Pause</button>
+      <button type="button" class="btn btn-ghost" id="pomoReset">Reset</button>
+      <button type="button" class="btn btn-orange" id="focusMode">🛡️ Focus Mode</button>
+    </div>
+    <label class="pomo-task">
+      Working on:
+      <select id="pomoTask" class="ss-input ss-select">
+        <option value="">— Free focus —</option>
+        {% for t in open_tasks %}
+          <option value="{{ t.id }}">{{ t.title }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <p class="muted small">Sessions are saved automatically when the timer hits zero.</p>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>Recent sessions</h3></div>
+    <div class="pomo-history">
+      {% for s in recent_sessions %}
+        <div class="pomo-row">
+          <span class="pomo-kind {{ s.kind|lower }}">{{ s.get_kind_display }}</span>
+          <span class="pomo-dur">{{ s.duration_seconds|divisibleby:60|yesno:"," }}{{ s.duration_seconds }}s</span>
+          <span class="pomo-task-name">{{ s.task.title|default:'Free focus' }}</span>
+          <span class="pomo-when">{{ s.started_at|date:'M j, g:i A' }}</span>
+        </div>
+      {% empty %}
+        <p class="muted">No sessions yet — start a focus block to see it here.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var clock = document.getElementById('pomoClock');
+  var startBtn = document.getElementById('pomoStart');
+  var pauseBtn = document.getElementById('pomoPause');
+  var resetBtn = document.getElementById('pomoReset');
+  var taskSel  = document.getElementById('pomoTask');
+  var modeBtns = document.querySelectorAll('.mode-btn');
+
+  var duration = 1500, remaining = 1500, kind = 'WORK';
+  var ticking = null;
+
+  function fmt(s) {
+    var m = Math.floor(s / 60), r = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  function render() { clock.textContent = fmt(remaining); document.title = fmt(remaining) + ' · Pomodoro'; }
+  render();
+
+  function setMode(d, k, btn) {
+    if (ticking) return;  // don't switch mid-tick
+    duration = d; remaining = d; kind = k;
+    modeBtns.forEach(function(b){ b.classList.remove('active'); });
+    if (btn) btn.classList.add('active');
+    render();
+  }
+  modeBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      setMode(parseInt(btn.dataset.duration, 10), btn.dataset.kind, btn);
+    });
+  });
+
+  function getCsrf() {
+    var el = document.querySelector('input[name=csrfmiddlewaretoken]');
+    return el ? el.value : '';
+  }
+  function logSession() {
+    fetch('{% url "pomodoro_log" %}', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
+      body: JSON.stringify({
+        kind: kind,
+        duration_seconds: duration,
+        task_id: taskSel.value || null
+      })
+    }).then(function(r){ return r.json(); }).then(function(){
+      setTimeout(function(){ location.reload(); }, 500);
+    });
+  }
+
+  function tick() {
+    remaining -= 1;
+    render();
+    if (remaining <= 0) {
+      clearInterval(ticking); ticking = null;
+      startBtn.disabled = false; pauseBtn.disabled = true;
+      try { new Audio('data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=').play(); } catch(e) {}
+      logSession();
+    }
+  }
+
+  startBtn.addEventListener('click', function(){
+    if (ticking) return;
+    ticking = setInterval(tick, 1000);
+    startBtn.disabled = true; pauseBtn.disabled = false;
+  });
+  pauseBtn.addEventListener('click', function(){
+    if (!ticking) return;
+    clearInterval(ticking); ticking = null;
+    startBtn.disabled = false; pauseBtn.disabled = true;
+  });
+  resetBtn.addEventListener('click', function(){
+    clearInterval(ticking); ticking = null;
+    remaining = duration;
+    startBtn.disabled = false; pauseBtn.disabled = true;
+    render();
+  });
+
+  // Distraction blocker
+  var focusModeBtn = document.getElementById('focusMode');
+  var focusOverlay = null;
+  focusModeBtn.addEventListener('click', function(){
+    if (focusOverlay) {
+      focusOverlay.remove();
+      focusOverlay = null;
+      focusModeBtn.textContent = '🛡️ Focus Mode';
+      return;
+    }
+    focusOverlay = document.createElement('div');
+    focusOverlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:9999;display:flex;align-items:center;justify-content:center;color:white;font-size:24px;pointer-events:none;';
+    focusOverlay.innerHTML = '<div>🔒 Focus Mode Active<br><small>Minimize distractions and stay focused</small></div>';
+    document.body.appendChild(focusOverlay);
+    focusModeBtn.textContent = '🚫 Exit Focus';
+  });
+})();
+</script>
+{% endblock %}

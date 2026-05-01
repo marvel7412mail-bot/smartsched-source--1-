@@ -1,0 +1,17 @@
+<header class="public-nav">
+  <a href="{% url 'landing' %}" class="brand">
+    <span class="logo">📅</span>
+    <span>SmartSched</span>
+  </a>
+  <nav class="links">
+    <a href="{% url 'landing' %}">Home</a>
+    <a href="{% url 'landing' %}#features">Features</a>
+    <a href="{% url 'landing' %}#how">How It Works</a>
+    <a href="{% url 'help' %}">Help</a>
+  </nav>
+  <div class="actions">
+    <a href="{% url 'login' %}" class="btn btn-ghost btn-sm">Login</a>
+    <a href="{% url 'landing' %}#hero" class="btn btn-orange btn-sm">Get Started</a>
+    <a href="{% url 'signup' %}" class="btn btn-primary btn-sm">Sign Up</a>
+  </div>
+</header>
